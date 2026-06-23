@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لعبة كانفا التفاعلية | سلاف عيوش</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --canva-purple: #7c3aed;
+      --canva-pink: #ec4899;
+      --canva-blue: #3b82f6;
+      --canva-teal: #14b8a6;
+      --canva-orange: #f97316;
+      --canva-green: #22c55e;
+      --canva-red: #ef4444;
+      --canva-yellow: #eab308;
+      --bg-dark: #0f0a1a;
+      --bg-card: #1a1230;
+      --bg-card-hover: #231845;
+      --text-primary: #ffffff;
+      --text-secondary: #a78bcc;
+      --glass-bg: rgba(255,255,255,0.06);
+      --glass-border: rgba(255,255,255,0.1);
+    }
+
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      direction: rtl;
+    }
+
+    /* ===== ANIMATED BACKGROUND ===== */
+    .bg-animation {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .bg-animation .circle {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.3;
+      animation: floatCircle 20s ease-in-out infinite;
+    }
+
+    .bg-animation .circle:nth-child(1) {
+      width: 400px; height: 400px;
+      background: var(--canva-purple);
+      top: -100px; right: -100px;
+      animation-delay: 0s;
+    }
+
+    .bg-animation .circle:nth-child(2) {
+      width: 350px; height: 350px;
+      background: var(--canva-pink);
+      bottom: -100px; left: -100px;
+      animation-delay: -7s;
+    }
+
+    .bg-animation .circle:nth-child(3) {
+      width: 300px; height: 300px;
+      background: var(--canva-blue);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation-delay: -14s;
+    }
+
+    .bg-animation .circle:nth-child(4) {
+      width: 250px; height: 250px;
+      background: var(--canva-teal);
+      top: 20%; right: 30%;
+      animation-delay: -5s;
+    }
+
+    @keyframes floatCircle {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(50px, -30px) scale(1.1); }
+      50% { transform: translate(-30px, 50px) scale(0.9); }
+      75% { transform: translate(40px, 20px) scale(1.05); }
+    }
+
+    /* ===== PARTICLES ===== */
+    .particles {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px; height: 4px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 50%;
+      animation: sparkle 4s ease-in-out infinite;
+    }
+
+    @keyframes sparkle {
+      0%, 100% { opacity: 0; transform: translateY(0) scale(0); }
+      50% { opacity: 1; transform: translateY(-40px) scale(1); }
+    }
+
+    /* ===== MAIN CONTAINER ===== */
+    .game-container {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    /* ===== HEADER ===== */
+    .game-header {
+      text-align: center;
+      padding: 30px 20px;
+      margin-bottom: 20px;
+    }
+
+    .game-header h1 {
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--canva-purple), var(--canva-pink), var(--canva-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+      text-shadow: none;
+    }
+
+    .game-header .subtitle {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .student-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 50px;
+      padding: 8px 20px;
+      margin-top: 15px;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    .student-badge .avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--canva-purple), var(--canva-pink));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    /* ===== SCREENS ===== */
+    .screen {
+      display: none;
+      animation: fadeInUp 0.6s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== HOME SCREEN ===== */
+    .home-screen {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .canva-logo-art {
+      width: 120px; height: 120px;
+      margin: 0 auto 30px;
+      position: relative;
+    }
+
+    .canva-logo-art .logo-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 3px solid;
+      animation: spinRing 8s linear infinite;
+    }
+
+    .canva-logo-art .logo-ring:nth-child(1) {
+      width: 120px; height: 120px;
+      top: 0; left: 0;
+      border-color: var(--canva-purple);
+      border-top-color: transparent;
+      border-right-color: transparent;
+    }
+
+    .canva-logo-art .logo-ring:nth-child(2) {
+      width: 100px; height: 100px;
+      top: 10px; left: 10px;
+      border-color: var(--canva-pink);
+      border-bottom-color: transparent;
+      border-left-color: transparent;
+      animation-direction: reverse;
+      animation-duration: 6s;
+    }
+
+    .canva-logo-art .logo-ring:nth-child(3) {
+      width: 80px; height: 80px;
+      top: 20px; left: 20px;
+      border-color: var(--canva-blue);
+      border-top-color: transparent;
+      border-left-color: transparent;
+      animation-duration: 4s;
+    }
+
+    .canva-logo-art .center-icon {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2rem;
+      z-index: 2;
+    }
+
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+
+    .mode-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 40px;
+    }
+
+    .mode-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 30px 25px;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .mode-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      border-radius: 20px 20px 0 0;
+    }
+
+    .mode-card:nth-child(1)::before { background: linear-gradient(90deg, var(--canva-purple), var(--canva-pink)); }
+    .mode-card:nth-child(2)::before { background: linear-gradient(90deg, var(--canva-blue), var(--canva-teal)); }
+    .mode-card:nth-child(3)::before { background: linear-gradient(90deg, var(--canva-orange), var(--canva-yellow)); }
+
+    .mode-card:hover {
+      transform: translateY(-8px);
+      background: var(--bg-card-hover);
+      border-color: rgba(255,255,255,0.2);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .mode-card .mode-icon {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      display: block;
+    }
+
+    .mode-card h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .mode-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .mode-card .difficulty-badge {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .mode-card:nth-child(1) .difficulty-badge { background: rgba(124,58,237,0.2); color: var(--canva-purple); }
+    .mode-card:nth-child(2) .difficulty-badge { background: rgba(59,130,246,0.2); color: var(--canva-blue); }
+    .mode-card:nth-child(3) .difficulty-badge { background: rgba(249,115,22,0.2); color: var(--canva-orange); }
+
+    /* ===== QUIZ SCREEN ===== */
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .quiz-stats {
+      display: flex;
+      gap: 15px;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 8px 16px;
+      font-size: 0.95rem;
+    }
+
+    .stat-item .stat-icon {
+      font-size: 1.2rem;
+    }
+
+    .stat-item .stat-value {
+      font-weight: 700;
+      color: var(--canva-yellow);
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--canva-purple), var(--canva-pink), var(--canva-blue));
+      transition: width 0.5s ease;
+    }
+
+    .question-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 35px 30px;
+      margin-bottom: 25px;
+      position: relative;
+    }
+
+    .question-number {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--canva-purple), var(--canva-pink));
+      color: white;
+      padding: 6px 18px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .difficulty-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      margin-right: 8px;
+    }
+
+    .difficulty-tag.easy { background: rgba(34,197,94,0.2); color: var(--canva-green); }
+    .difficulty-tag.medium { background: rgba(234,179,8,0.2); color: var(--canva-yellow); }
+    .difficulty-tag.hard { background: rgba(239,68,68,0.2); color: var(--canva-red); }
+
+    .question-text {
+      font-size: 1.3rem;
+      font-weight: 700;
+      line-height: 1.8;
+      margin-bottom: 25px;
+    }
+
+    .options-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 16px 22px;
+      background: rgba(255,255,255,0.04);
+      border: 2px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+      text-align: right;
+      direction: rtl;
+    }
+
+    .option-btn:hover:not(.disabled) {
+      background: rgba(255,255,255,0.08);
+      border-color: var(--canva-purple);
+      transform: translateX(-5px);
+    }
+
+    .option-btn .option-letter {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: var(--glass-bg);
+      border: 2px solid rgba(255,255,255,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+      transition: all 0.3s ease;
+    }
+
+    .option-btn.correct {
+      background: rgba(34,197,94,0.15);
+      border-color: var(--canva-green);
+      animation: correctPulse 0.6s ease;
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--canva-green);
+      border-color: var(--canva-green);
+      color: white;
+    }
+
+    .option-btn.wrong {
+      background: rgba(239,68,68,0.15);
+      border-color: var(--canva-red);
+      animation: wrongShake 0.5s ease;
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--canva-red);
+      border-color: var(--canva-red);
+      color: white;
+    }
+
+    .option-btn.disabled {
+      pointer-events: none;
+      opacity: 0.5;
+    }
+
+    @keyframes correctPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(8px); }
+      40% { transform: translateX(-8px); }
+      60% { transform: translateX(5px); }
+      80% { transform: translateX(-5px); }
+    }
+
+    .hint-box {
+      margin-top: 20px;
+      padding: 15px 20px;
+      background: rgba(234,179,8,0.1);
+      border: 1px solid rgba(234,179,8,0.3);
+      border-radius: 14px;
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.95rem;
+      color: var(--canva-yellow);
+      animation: fadeInUp 0.3s ease;
+    }
+
+    .hint-box.show { display: flex; }
+
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 12px 28px;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--canva-purple), var(--canva-pink));
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(124,58,237,0.4);
+    }
+
+    .btn-secondary {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.1);
+      color: white;
+    }
+
+    .btn-hint {
+      background: rgba(234,179,8,0.15);
+      border: 1px solid rgba(234,179,8,0.3);
+      color: var(--canva-yellow);
+    }
+
+    .btn-hint:hover {
+      background: rgba(234,179,8,0.25);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* ===== TIMER ===== */
+    .timer-display {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--canva-orange);
+    }
+
+    .timer-display.warning { color: var(--canva-red); animation: pulse 1s ease infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* ===== RESULT SCREEN ===== */
+    .result-screen {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .result-circle {
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      margin: 0 auto 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .result-circle .score-number {
+      font-size: 3.5rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .result-circle .score-label {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .result-circle.excellent {
+      background: linear-gradient(135deg, rgba(34,197,94,0.2), rgba(20,184,166,0.2));
+      border: 3px solid var(--canva-green);
+    }
+
+    .result-circle.excellent .score-number { color: var(--canva-green); }
+
+    .result-circle.good {
+      background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(124,58,237,0.2));
+      border: 3px solid var(--canva-blue);
+    }
+
+    .result-circle.good .score-number { color: var(--canva-blue); }
+
+    .result-circle.average {
+      background: linear-gradient(135deg, rgba(234,179,8,0.2), rgba(249,115,22,0.2));
+      border: 3px solid var(--canva-yellow);
+    }
+
+    .result-circle.average .score-number { color: var(--canva-yellow); }
+
+    .result-circle.needs-work {
+      background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(236,72,153,0.2));
+      border: 3px solid var(--canva-red);
+    }
+
+    .result-circle.needs-work .score-number { color: var(--canva-red); }
+
+    .result-title {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 15px;
+    }
+
+    .result-message {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      margin-bottom: 30px;
+      line-height: 1.8;
+    }
+
+    .result-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 15px;
+      margin-bottom: 35px;
+    }
+
+    .result-stat-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 20px 15px;
+    }
+
+    .result-stat-card .stat-num {
+      font-size: 2rem;
+      font-weight: 800;
+    }
+
+    .result-stat-card .stat-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 5px;
+    }
+
+    .result-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* ===== MATCHING GAME ===== */
+    .matching-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      padding: 10px 0;
+    }
+
+    .matching-column h3 {
+      text-align: center;
+      margin-bottom: 15px;
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+    }
+
+    .matching-column.terms h3 { color: var(--canva-purple); }
+    .matching-column.definitions h3 { color: var(--canva-teal); }
+
+    .match-item {
+      padding: 15px 20px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: center;
+      user-select: none;
+    }
+
+    .match-item.term {
+      background: rgba(124,58,237,0.1);
+      border: 2px solid rgba(124,58,237,0.2);
+    }
+
+    .match-item.definition {
+      background: rgba(20,184,166,0.1);
+      border: 2px solid rgba(20,184,166,0.2);
+    }
+
+    .match-item:hover:not(.matched):not(.selected) {
+      transform: scale(1.02);
+    }
+
+    .match-item.selected {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(255,255,255,0.1);
+    }
+
+    .match-item.selected.term {
+      background: rgba(124,58,237,0.3);
+      border-color: var(--canva-purple);
+    }
+
+    .match-item.selected.definition {
+      background: rgba(20,184,166,0.3);
+      border-color: var(--canva-teal);
+    }
+
+    .match-item.matched {
+      background: rgba(34,197,94,0.15);
+      border-color: var(--canva-green);
+      color: var(--canva-green);
+      cursor: default;
+      opacity: 0.7;
+    }
+
+    .match-item.wrong-match {
+      animation: wrongShake 0.5s ease;
+      background: rgba(239,68,68,0.15);
+      border-color: var(--canva-red);
+    }
+
+    .connection-line {
+      position: fixed;
+      height: 2px;
+      background: var(--canva-purple);
+      transform-origin: right center;
+      z-index: 100;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* ===== CONFETTI ===== */
+    .confetti-container {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 1000;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      top: -10px;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .game-header h1 { font-size: 1.8rem; }
+      .mode-cards { grid-template-columns: 1fr; }
+      .matching-container { grid-template-columns: 1fr; }
+      .quiz-header { justify-content: center; }
+      .quiz-stats { flex-wrap: wrap; justify-content: center; }
+      .question-card { padding: 25px 20px; }
+      .question-text { font-size: 1.1rem; }
+      .result-circle { width: 150px; height: 150px; }
+      .result-circle .score-number { font-size: 2.8rem; }
+    }
+
+    @media (max-width: 480px) {
+      .game-container { padding: 10px; }
+      .game-header h1 { font-size: 1.5rem; }
+      .option-btn { padding: 12px 16px; font-size: 0.95rem; }
+      .action-buttons { flex-direction: column; }
+      .btn { width: 100%; justify-content: center; }
+    }
+
+    /* ===== BACK BUTTON ===== */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.95rem;
+      cursor: pointer;
+      padding: 8px 0;
+      margin-bottom: 20px;
+      transition: color 0.3s ease;
+    }
+
+    .back-btn:hover { color: white; }
+
+    /* ===== SCORE ANIMATION ===== */
+    .score-popup {
+      position: fixed;
+      font-size: 2rem;
+      font-weight: 900;
+      pointer-events: none;
+      z-index: 200;
+      animation: scoreFloat 1.5s ease forwards;
+    }
+
+    @keyframes scoreFloat {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-80px) scale(1.5); }
+    }
+
+    /* ===== STREAK INDICATOR ===== */
+    .streak-indicator {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      background: linear-gradient(135deg, var(--canva-orange), var(--canva-yellow));
+      color: #000;
+      padding: 8px 25px;
+      border-radius: 30px;
+      font-weight: 800;
+      font-size: 1rem;
+      display: none;
+      animation: fadeInUp 0.4s ease;
+    }
+
+    .streak-indicator.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Background -->
+  <div class="bg-animation">
+    <div class="circle"></div>
+    <div class="circle"></div>
+    <div class="circle"></div>
+    <div class="circle"></div>
+  </div>
+
+  <!-- Particles -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Streak Indicator -->
+  <div class="streak-indicator" id="streakIndicator"></div>
+
+  <!-- Confetti Container -->
+  <div class="confetti-container" id="confettiContainer"></div>
+
+  <div class="game-container">
+    <!-- Header -->
+    <header class="game-header">
+      <h1>لعبة كانفا التفاعلية</h1>
+      <p class="subtitle">اختبر معلوماتك في التصميم بواجهة كانفا المجانية</p>
+      <div class="student-badge">
+        <div class="avatar">س</div>
+        <span>سلاف عيوش</span>
+      </div>
+    </header>
+
+    <!-- HOME SCREEN -->
+    <div class="screen active" id="homeScreen">
+      <div class="home-screen">
+        <div class="canva-logo-art">
+          <div class="logo-ring"></div>
+          <div class="logo-ring"></div>
+          <div class="logo-ring"></div>
+          <div class="center-icon">🎨</div>
+        </div>
+
+        <h2 style="font-size:1.6rem; margin-bottom:10px; font-weight:700;">اختر وضع اللعبة</h2>
+        <p style="color:var(--text-secondary); margin-bottom:10px;">ثلاثة أوضاع ممتعة لاختبار مهاراتك في كانفا</p>
+
+        <div class="mode-cards">
+          <div class="mode-card" onclick="startQuizMode()">
+            <span class="mode-icon">🧠</span>
+            <h3>اختبار المعرفة</h3>
+            <p>15 سؤال متنوع عن أدوات كانفا ومبادئ التصميم</p>
+            <span class="difficulty-badge">⭐⭐ متوسط</span>
+          </div>
+
+          <div class="mode-card" onclick="startMatchMode()">
+            <span class="mode-icon">🔗</span>
+            <h3>وصّل المفاهيم</h3>
+            <p>طابِق مصطلحات التصميم مع تعريفاتها الصحيحة</p>
+            <span class="difficulty-badge">⭐ سهل</span>
+          </div>
+
+          <div class="mode-card" onclick="startSpeedMode()">
+            <span class="mode-icon">⚡</span>
+            <h3>تحدي السرعة</h3>
+            <p>أجب على أكبر عدد من الأسئلة في 60 ثانية</p>
+            <span class="difficulty-badge">⭐⭐⭐ صعب</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div class="screen" id="quizScreen">
+      <button class="back-btn" onclick="goHome()">← العودة للقائمة الرئيسية</button>
+
+      <div class="quiz-header">
+        <div class="quiz-stats">
+          <div class="stat-item">
+            <span class="stat-icon">✅</span>
+            <span>الصحيح: </span>
+            <span class="stat-value" id="correctCount">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-icon">❌</span>
+            <span>الخطأ: </span>
+            <span class="stat-value" id="wrongCount">0</span>
+          </div>
+        </div>
+        <div id="timerSection" style="display:none;">
+          <div class="timer-display" id="timerDisplay">
+            <span>⏱️</span>
+            <span id="timerValue">60</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" id="progressBar" style="width: 0%"></div>
+      </div>
+
+      <div class="question-card" id="questionCard">
+        <span class="question-number" id="questionNumber">السؤال 1 من 15</span>
+        <span class="difficulty-tag" id="difficultyTag">سهل</span>
+        <h2 class="question-text" id="questionText">جاري التحميل...</h2>
+        <div class="options-grid" id="optionsGrid"></div>
+        <div class="hint-box" id="hintBox">
+          <span>💡</span>
+          <span id="hintText"></span>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn btn-hint" id="hintBtn" onclick="showHint()">
+          💡 تلميح
+        </button>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" style="display:none;">
+          التالي ←
+        </button>
+      </div>
+    </div>
+
+    <!-- MATCHING SCREEN -->
+    <div class="screen" id="matchScreen">
+      <button class="back-btn" onclick="goHome()">← العودة للقائمة الرئيسية</button>
+
+      <div class="quiz-header">
+        <div class="quiz-stats">
+          <div class="stat-item">
+            <span class="stat-icon">🔗</span>
+            <span>التطابقات: </span>
+            <span class="stat-value" id="matchCount">0</span>
+            <span> / </span>
+            <span id="totalPairs">6</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-icon">⏱️</span>
+            <span>المحاولات: </span>
+            <span class="stat-value" id="attemptsCount">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="matching-container" id="matchingContainer">
+        <div class="matching-column terms" id="termsColumn">
+          <h3>📌 المصطلحات</h3>
+        </div>
+        <div class="matching-column definitions" id="defsColumn">
+          <h3>📝 التعريفات</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div class="screen" id="resultScreen">
+      <div class="result-screen">
+        <div class="result-circle" id="resultCircle">
+          <span class="score-number" id="finalScore">0</span>
+          <span class="score-label">نقطة</span>
+        </div>
+
+        <h2 class="result-title" id="resultTitle">ممتاز!</h2>
+        <p class="result-message" id="resultMessage">أنت مصمم محترف!</p>
+
+        <div class="result-stats-grid" id="resultStats"></div>
+
+        <div class="result-buttons">
+          <button class="btn btn-primary" onclick="replayCurrentMode()">
+            🔄 إعادة اللعب
+          </button>
+          <button class="btn btn-secondary" onclick="goHome()">
+            🏠 القائمة الرئيسية
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== GAME DATA =====
+    const questions = [
+      { question: "ما هو أول خطوة للبدء في كانفا؟", options: ["تحميل البرنامج", "إنشاء حساب مجاني", "شراء اشتراك", "تحديث المتصفح"], correct: 1, hint: "كانفا منصة تعمل عبر المتصفح مباشرة", difficulty: "easy" },
+      { question: "ما هو حجم المنشور القياسي في انستغرام حسب كانفا؟", options: ["1080 × 1080 بكسل", "1920 × 1080 بكسل", "1200 × 630 بكسل", "800 × 600 بكسل"], correct: 0, hint: "هو حجم مربع مثالي", difficulty: "easy" },
+      { question: "ما هي الأداة التي تستخدم لإزالة خلفية الصورة في كانفا؟", options: ["أداة القص", "محرر الصور", "أداة الخلفية", "أداة إزالة الخلفية"], correct: 3, hint: "الأداة متاحة في قسم تعديل الصورة", difficulty: "medium" },
+      { question: "كم عدد الخطوط العربية المتاحة تقريبًا في كانفا المجانية؟", options: ["أقل من 10", "حوالي 30", "أكثر من 100", "غير متوفرة"], correct: 2, hint: "كانفا توفر مجموعة كبيرة من الخطوط العربية", difficulty: "medium" },
+      { question: "ما هو القالب المناسب لتصميم عرض تقديمي في كانفا؟", options: ["وسائل التواصل الاجتماعي", "عرض تقديمي", "ملصق", "بطاقة عمل"], correct: 1, hint: "ابحث في قسم القوالب عن نوع العرض", difficulty: "easy" },
+      { question: "أي أداة تسمح بإنشاء تصميم متعدد الصفحات؟", options: ["المستند", "العرض التقديمي", "المنشور", "السيرة الذاتية"], correct: 1, hint: "هذا النوع يدعم إضافة شرائح متعددة", difficulty: "medium" },
+      { question: "كيف يمكنك حفظ تصميمك بصيغة PNG شفافة؟", options: ["ملف > حفظ", "مشاركة > تحميل > PNG", "Ctrl + S", "تصدير > JPG"], correct: 1, hint: "من خلال زر المشاركة في أعلى الصفحة", difficulty: "medium" },
+      { question: "ما هي أداة الشبكة في كانفا؟", options: ["أداة لترتيب العناصر", "خطوط مرئية لتسوية التصميم", "قالب جاهز", "فلاتر للصور"], correct: 1, hint: "تظهر عند تحريك العناصر وتساعد في المحاذاة", difficulty: "easy" },
+      { question: "ما هو الفرق بين كانفا المجانية وكانفا برو؟", options: ["لا يوجد فرق", "كانفا برو توفر عناصر وخطوط إضافية", "كانفا المجانية أقوى", "كانفا برو أرخص"], correct: 1, hint: "النسخة المدفوعة توفر ميزات حصرية", difficulty: "easy" },
+      { question: "ما هي أداة تغيير الحجم السحري؟", options: ["تغيير حجم العنصر فقط", "إعادة تصميم الأبعاد تلقائيًا", "تغيير حجم الصورة", "تصغير الملف"], correct: 1, hint: "هذه الأداة تغيّر أبعاد التصميم بالكامل", difficulty: "hard" },
+      { question: "كيف يمكنك إضافة شفافية لعنصر في كانفا؟", options: ["من ألوان الهاتف", "من شريط الأدوات > الشفافية", "تقليل السطوع", "تطبيق فلتر"], correct: 1, hint: "شريط أدوات يظهر عند تحديد العنصر", difficulty: "medium" },
+      { question: "ما هو أقصى عدد للصفحات في عرض كانفا التقديمي المجاني؟", options: ["10 صفحات", "30 صفحة", "100 صفحة", "غير محدود"], correct: 2, hint: "كانفا تتيح عددًا كبيرًا من الصفحات مجانًا", difficulty: "hard" },
+      { question: "ما هو الهوية البصرية؟", options: ["لون واحد فقط", "مجموعة عناصر بصرية تمثل العلامة التجارية", "شعار الشركة فقط", "اسم البراند"], correct: 1, hint: "تشمل الألوان والخطوط والشعار وغيرها", difficulty: "easy" },
+      { question: "أي مما يلي يعتبر من مبادئ التصميم الجيد؟", options: ["التكرار العشوائي", "التسلسل الهرمي البصري", "استخدام 10 خطوط مختلفة", "عدم وجود مساحات بيضاء"], correct: 1, hint: "تساعد العين على فهم المحتوى بشكل منظم", difficulty: "medium" },
+      { question: "ما هو مجموعة العلامة التجارية في كانفا؟", options: ["أداة لرسم الشعارات", "حفظ ألوان وخطوط العلامة التجارية", "قالب للسيرة الذاتية", "فلاتر للصور"], correct: 1, hint: "تساعد في الحفاظ على تناسق الهوية البصرية", difficulty: "hard" }
+    ];
+
+    const matchingPairs = [
+      { term: "الهوية البصرية", definition: "مجموعة العناصر المرئية التي تميّز العلامة التجارية" },
+      { term: "التسلسل الهرمي", definition: "ترتيب العناصر حسب أهميتها البصرية" },
+      { term: "المساحة البيضاء", definition: "المسافات الفارغة التي تعطي التصميم تنفسًا" },
+      { term: "التباين", definition: "الفرق بين العناصر لجعلها بارزة ومتميزة" },
+      { term: "المحاذاة", definition: "ترتيب العناصر على خطوط مرئية متوازية" },
+      { term: "القوالب", definition: "تصاميم جاهزة يمكن تخصيصها حسب الحاجة" }
+    ];
+
+    const difficultyLabels = { easy: "سهل", medium: "متوسط", hard: "صعب" };
+    const optionLetters = ['أ', 'ب', 'ج', 'د'];
+
+    // ===== GAME STATE =====
+    let currentMode = '';
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let correctAnswers = 0;
+    let wrongAnswers = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let hintsUsed = 0;
+    let timer = null;
+    let timeLeft = 60;
+    let answered = false;
+    let selectedTerm = null;
+    let matchPairsCompleted = 0;
+    let matchAttempts = 0;
+    let shuffledQuestions = [];
+
+    // ===== PARTICLES =====
+    function createParticles() {
+      const container = document.getElementById('particles');
+      for (let i = 0; i < 30; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.top = Math.random() * 100 + '%';
+        p.style.animationDelay = Math.random() * 4 + 's';
+        p.style.animationDuration = (3 + Math.random() * 3) + 's';
+        p.style.width = (2 + Math.random() * 4) + 'px';
+        p.style.height = p.style.width;
+        container.appendChild(p);
+      }
+    }
+    createParticles();
+
+    // ===== CONFETTI =====
+    function launchConfetti() {
+      const container = document.getElementById('confettiContainer');
+      const colors = ['#7c3aed', '#ec4899', '#3b82f6', '#14b8a6', '#f97316', '#22c55e', '#eab308'];
+      for (let i = 0; i < 80; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.width = (6 + Math.random() * 8) + 'px';
+        piece.style.height = (6 + Math.random() * 8) + 'px';
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        piece.style.animationDuration = (2 + Math.random() * 3) + 's';
+        piece.style.animationDelay = Math.random() * 0.5 + 's';
+        container.appendChild(piece);
+      }
+      setTimeout(() => container.innerHTML = '', 5000);
+    }
+
+    // ===== SCORE POPUP =====
+    function showScorePopup(points, x, y) {
+      const popup = document.createElement('div');
+      popup.className = 'score-popup';
+      popup.textContent = '+' + points;
+      popup.style.left = x + 'px';
+      popup.style.top = y + 'px';
+      popup.style.color = points > 0 ? '#22c55e' : '#ef4444';
+      document.body.appendChild(popup);
+      setTimeout(() => popup.remove(), 1500);
+    }
+
+    // ===== STREAK =====
+    function updateStreak() {
+      const indicator = document.getElementById('streakIndicator');
+      if (streak >= 3) {
+        indicator.textContent = `🔥 سلسلة ${streak} إجابات صحيحة!`;
+        indicator.classList.add('show');
+      } else {
+        indicator.classList.remove('show');
+      }
+    }
+
+    // ===== SCREEN MANAGEMENT =====
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function goHome() {
+      clearTimer();
+      showScreen('homeScreen');
+    }
+
+    // ===== SHUFFLE =====
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // ===== QUIZ MODE =====
+    function startQuizMode() {
+      currentMode = 'quiz';
+      currentQuestionIndex = 0;
+      score = 0;
+      correctAnswers = 0;
+      wrongAnswers = 0;
+      streak = 0;
+      bestStreak = 0;
+      hintsUsed = 0;
+      answered = false;
+      shuffledQuestions = shuffleArray(questions);
+
+      document.getElementById('timerSection').style.display = 'none';
+      document.getElementById('correctCount').textContent = '0';
+      document.getElementById('wrongCount').textContent = '0';
+      showScreen('quizScreen');
+      loadQuestion();
+    }
+
+    // ===== SPEED MODE =====
+    function startSpeedMode() {
+      currentMode = 'speed';
+      currentQuestionIndex = 0;
+      score = 0;
+      correctAnswers = 0;
+      wrongAnswers = 0;
+      streak = 0;
+      bestStreak = 0;
+      hintsUsed = 0;
+      answered = false;
+      timeLeft = 60;
+      shuffledQuestions = shuffleArray(questions);
+
+      document.getElementById('timerSection').style.display = 'block';
+      document.getElementById('timerValue').textContent = '60';
+      document.getElementById('timerDisplay').classList.remove('warning');
+      document.getElementById('correctCount').textContent = '0';
+      document.getElementById('wrongCount').textContent = '0';
+      showScreen('quizScreen');
+      loadQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      clearTimer();
+      timer = setInterval(() => {
+        timeLeft--;
+        const timerEl = document.getElementById('timerValue');
+        timerEl.textContent = timeLeft;
+        if (timeLeft <= 10) {
+          document.getElementById('timerDisplay').classList.add('warning');
+        }
+        if (timeLeft <= 0) {
+          clearTimer();
+          showResults();
+        }
+      }, 1000);
+    }
+
+    function clearTimer() {
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+
+    // ===== LOAD QUESTION =====
+    function loadQuestion() {
+      if (currentQuestionIndex >= shuffledQuestions.length) {
+        showResults();
+        return;
+      }
+
+      const q = shuffledQuestions[currentQuestionIndex];
+      answered = false;
+
+      document.getElementById('questionNumber').textContent =
+        `السؤال ${currentQuestionIndex + 1} من ${shuffledQuestions.length}`;
+      document.getElementById('questionText').textContent = q.question;
+
+      const diffTag = document.getElementById('difficultyTag');
+      diffTag.textContent = difficultyLabels[q.difficulty];
+      diffTag.className = 'difficulty-tag ' + q.difficulty;
+
+      document.getElementById('progressBar').style.width =
+        ((currentQuestionIndex) / shuffledQuestions.length * 100) + '%';
+
+      const grid = document.getElementById('optionsGrid');
+      grid.innerHTML = '';
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="option-letter">${optionLetters[idx]}</span><span>${opt}</span>`;
+        btn.onclick = (e) => selectAnswer(idx, e);
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('hintBox').classList.remove('show');
+      document.getElementById('hintBtn').style.display = currentMode === 'speed' ? 'none' : 'flex';
+      document.getElementById('hintBtn').disabled = false;
+      document.getElementById('nextBtn').style.display = 'none';
+    }
+
+    function selectAnswer(idx, e) {
+      if (answered) return;
+      answered = true;
+
+      const q = shuffledQuestions[currentQuestionIndex];
+      const buttons = document.querySelectorAll('.option-btn');
+      const isCorrect = idx === q.correct;
+
+      buttons.forEach((btn, i) => {
+        btn.classList.add('disabled');
+        if (i === q.correct) btn.classList.add('correct');
+        if (i === idx && !isCorrect) btn.classList.add('wrong');
+      });
+
+      if (isCorrect) {
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+        const points = streak >= 3 ? 15 : 10;
+        score += points;
+        correctAnswers++;
+        document.getElementById('correctCount').textContent = correctAnswers;
+        showScorePopup(points, e.clientX, e.clientY);
+      } else {
+        streak = 0;
+        wrongAnswers++;
+        document.getElementById('wrongCount').textContent = wrongAnswers;
+      }
+
+      updateStreak();
+
+      if (currentMode === 'speed') {
+        setTimeout(() => {
+          currentQuestionIndex++;
+          loadQuestion();
+        }, 800);
+      } else {
+        document.getElementById('nextBtn').style.display = 'flex';
+        document.getElementById('hintBtn').style.display = 'none';
+      }
+    }
+
+    function showHint() {
+      const q = shuffledQuestions[currentQuestionIndex];
+      document.getElementById('hintText').textContent = q.hint;
+      document.getElementById('hintBox').classList.add('show');
+      document.getElementById('hintBtn').disabled = true;
+      hintsUsed++;
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      loadQuestion();
+    }
+
+    // ===== MATCHING MODE =====
+    function startMatchMode() {
+      currentMode = 'match';
+      matchPairsCompleted = 0;
+      matchAttempts = 0;
+      selectedTerm = null;
+
+      document.getElementById('matchCount').textContent = '0';
+      document.getElementById('totalPairs').textContent = matchingPairs.length;
+      document.getElementById('attemptsCount').textContent = '0';
+      showScreen('matchScreen');
+
+      const termsCol = document.getElementById('termsColumn');
+      const defsCol = document.getElementById('defsColumn');
+
+      // Keep headers
+      termsCol.innerHTML = '<h3>📌 المصطلحات</h3>';
+      defsCol.innerHTML = '<h3>📝 التعريفات</h3>';
+
+      const shuffledDefs = shuffleArray(matchingPairs);
+
+      matchingPairs.forEach(pair => {
+        const termEl = document.createElement('div');
+        termEl.className = 'match-item term';
+        termEl.textContent = pair.term;
+        termEl.dataset.key = pair.term;
+        termEl.onclick = () => selectTerm(termEl);
+        termsCol.appendChild(termEl);
+      });
+
+      shuffledDefs.forEach(pair => {
+        const defEl = document.createElement('div');
+        defEl.className = 'match-item definition';
+        defEl.textContent = pair.definition;
+        defEl.dataset.key = pair.term;
+        defEl.onclick = () => selectDefinition(defEl);
+        defsCol.appendChild(defEl);
+      });
+    }
+
+    function selectTerm(el) {
+      if (el.classList.contains('matched')) return;
+      document.querySelectorAll('.match-item.term.selected').forEach(e => e.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedTerm = el;
+    }
+
+    function selectDefinition(el) {
+      if (el.classList.contains('matched') || !selectedTerm) return;
+
+      matchAttempts++;
+      document.getElementById('attemptsCount').textContent = matchAttempts;
+
+      if (selectedTerm.dataset.key === el.dataset.key) {
+        // Correct match
+        el.classList.add('matched');
+        selectedTerm.classList.add('matched');
+        el.classList.remove('wrong-match');
+        selectedTerm.classList.remove('selected');
+        matchPairsCompleted++;
+        score += 15;
+        document.getElementById('matchCount').textContent = matchPairsCompleted;
+
+        if (matchPairsCompleted === matchingPairs.length) {
+          setTimeout(() => showResults(), 800);
+        }
+      } else {
+        // Wrong match
+        el.classList.add('wrong-match');
+        setTimeout(() => el.classList.remove('wrong-match'), 600);
+      }
+
+      selectedTerm = null;
+    }
+
+    // ===== RESULTS =====
+    function showResults() {
+      clearTimer();
+      document.getElementById('streakIndicator').classList.remove('show');
+
+      const totalQ = currentMode === 'match' ? matchingPairs.length :
+                     currentMode === 'speed' ? correctAnswers + wrongAnswers : shuffledQuestions.length;
+      const percentage = totalQ > 0 ? Math.round((correctAnswers / totalQ) * 100) : 0;
+
+      const circle = document.getElementById('resultCircle');
+      circle.className = 'result-circle';
+
+      let title, message, gradeClass;
+
+      if (percentage >= 80) {
+        gradeClass = 'excellent';
+        title = '🌟 ممتاز!';
+        message = 'أنت مصممة محترفة! معلوماتك عن كانفا رائعة. استمري في التعلم والإبداع!';
+        launchConfetti();
+      } else if (percentage >= 60) {
+        gradeClass = 'good';
+        title = '👏 جيد جدًا!';
+        message = 'أداء رائع! لديك معرفة جيدة بكانفا. مع المزيد من التمرين ستصلين للإتقان!';
+      } else if (percentage >= 40) {
+        gradeClass = 'average';
+        title = '💪 لا بأس!';
+        message = 'بداية جيدة! راجعي الدروس وحاولي مرة أخرى لتحسين مهاراتك في كانفا.';
+      } else {
+        gradeClass = 'needs-work';
+        title = '📚 تحتاج مراجعة';
+        message = 'لا تقلقي! عودي لمحتوى الورشة التدريبية وراجعي الأدوات والمفاهيم الأساسية.';
+      }
+
+      circle.classList.add(gradeClass);
+      document.getElementById('finalScore').textContent = score;
+      document.getElementById('resultTitle').textContent = title;
+      document.getElementById('resultMessage').textContent = message;
+
+      // Stats grid
+      const statsHTML = `
+        <div class="result-stat-card">
+          <div class="stat-num" style="color:var(--canva-green)">${correctAnswers}</div>
+          <div class="stat-desc">إجابة صحيحة</div>
+        </div>
+        <div class="result-stat-card">
+          <div class="stat-num" style="color:var(--canva-red)">${wrongAnswers}</div>
+          <div class="stat-desc">إجابة خاطئة</div>
+        </div>
+        <div class="result-stat-card">
+          <div class="stat-num" style="color:var(--canva-yellow)">${percentage}%</div>
+          <div class="stat-desc">نسبة النجاح</div>
+        </div>
+        <div class="result-stat-card">
+          <div class="stat-num" style="color:var(--canva-orange)">${bestStreak}</div>
+          <div class="stat-desc">أفضل سلسلة</div>
+        </div>
+      `;
+      document.getElementById('resultStats').innerHTML = statsHTML;
+      showScreen('resultScreen');
+    }
+
+    function replayCurrentMode() {
+      if (currentMode === 'quiz') startQuizMode();
+      else if (currentMode === 'speed') startSpeedMode();
+      else if (currentMode === 'match') startMatchMode();
+    }
+  </script>
+</body>
+</html>
